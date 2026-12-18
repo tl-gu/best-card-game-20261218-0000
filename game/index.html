@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1280">
+<title>Brine &amp; Banner — Guilds of the Shifting Harbor</title>
+<link rel="stylesheet" href="css/table.css">
+</head>
+<body>
+<div id="stage">
+  <!-- painted harbor backdrop: layered waves, lighthouse, guild banners -->
+  <svg id="backdrop" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#0b2233"/><stop offset=".55" stop-color="#0e3049"/>
+        <stop offset="1" stop-color="#08202e"/>
+      </linearGradient>
+      <radialGradient id="lampGlow" cx=".5" cy=".5" r=".5">
+        <stop offset="0" stop-color="#ffd97a" stop-opacity=".85"/>
+        <stop offset="1" stop-color="#ffd97a" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <rect width="1280" height="720" fill="url(#sky)"/>
+    <circle cx="1120" cy="86" r="34" fill="#f4e3b2" opacity=".9"/>
+    <circle cx="1106" cy="78" r="30" fill="#0e3049" opacity=".55"/>
+    <g fill="#cfe6f2" opacity=".7">
+      <circle cx="90" cy="60" r="1.6"/><circle cx="240" cy="110" r="1.3"/><circle cx="420" cy="52" r="1.8"/>
+      <circle cx="610" cy="88" r="1.2"/><circle cx="780" cy="44" r="1.6"/><circle cx="940" cy="120" r="1.3"/>
+      <circle cx="150" cy="160" r="1.2"/><circle cx="540" cy="140" r="1.1"/><circle cx="860" cy="170" r="1.2"/>
+    </g>
+    <g opacity=".5">
+      <path d="M0 470 Q160 440 320 468 T640 466 T960 470 T1280 464 V720 H0 Z" fill="#0a2c40"/>
+      <path d="M0 540 Q200 512 400 538 T800 536 T1280 540 V720 H0 Z" fill="#072434"/>
+      <path d="M0 622 Q240 596 480 620 T960 618 T1280 622 V720 H0 Z" fill="#051b29"/>
+    </g>
+    <g stroke="#9fd4e8" stroke-width="2" fill="none" opacity=".35" stroke-linecap="round">
+      <path d="M60 560 q26 -10 52 0"/><path d="M300 600 q26 -10 52 0"/><path d="M700 575 q26 -10 52 0"/>
+      <path d="M1020 605 q26 -10 52 0"/><path d="M480 660 q26 -10 52 0"/><path d="M900 665 q26 -10 52 0"/>
+    </g>
+    <!-- lighthouse on the left rocks -->
+    <g>
+      <circle cx="66" cy="238" r="86" fill="url(#lampGlow)"/>
+      <path d="M40 470 L52 268 H80 L92 470 Z" fill="#12394f"/>
+      <path d="M46 340 L86 340 L89 386 L43 386 Z" fill="#b8452f" opacity=".85"/>
+      <path d="M50 272 L82 272 L84 306 L48 306 Z" fill="#b8452f" opacity=".85"/>
+      <rect x="52" y="240" width="28" height="26" rx="3" fill="#ffd97a"/>
+      <path d="M46 240 L66 222 L86 240 Z" fill="#0a2436"/>
+      <path d="M80 252 L330 196 L330 300 Z" fill="#ffd97a" opacity=".10"/>
+      <path d="M8 470 Q66 438 128 470 L128 492 L8 492 Z" fill="#061c2a"/>
+    </g>
+    <!-- distant brig on the right -->
+    <g opacity=".8">
+      <path d="M1130 452 L1246 452 L1226 482 L1150 482 Z" fill="#061c2a"/>
+      <rect x="1178" y="372" width="5" height="84" fill="#061c2a"/>
+      <rect x="1214" y="388" width="5" height="68" fill="#061c2a"/>
+      <path d="M1183 376 L1228 404 L1183 404 Z" fill="#d8c9a3" opacity=".75"/>
+      <path d="M1178 380 L1144 406 L1178 406 Z" fill="#d8c9a3" opacity=".6"/>
+      <path d="M1219 392 L1252 414 L1219 414 Z" fill="#c9b78d" opacity=".65"/>
+      <path d="M1180 372 l26 6 -26 7 Z" fill="#b8452f"/>
+    </g>
+  </svg>
+
+  <header id="topbar">
+    <div class="brand">
+      <span class="brand-mark" id="brandMark"></span>
+      <div class="brand-text">
+        <div class="brand-name">BRINE &amp; BANNER</div>
+        <div class="brand-sub">Guilds of the Shifting Harbor</div>
+      </div>
+    </div>
+    <div id="matchHud" class="match-hud"></div>
+    <div class="top-buttons">
+      <button id="btnHelp" class="chip-btn" title="Rules (H)">? Rules</button>
+      <button id="btnSound" class="chip-btn" title="Sound on/off (M)">♪ Sound</button>
+      <button id="btnPause" class="chip-btn" title="Pause (P)">❚❚ Pause</button>
+      <button id="btnQuit" class="chip-btn" title="Back to title">⚑ Title</button>
+    </div>
+  </header>
+
+  <div id="content">
+    <section id="table">
+      <div id="oppBar" class="player-bar opp"></div>
+      <div id="oppHand" class="hand-row opp-hand"></div>
+
+      <div id="lanes"></div>
+
+      <div id="turnBanner"></div>
+      <div id="yourHand" class="hand-row your-hand"></div>
+      <div id="yourBar" class="player-bar you"></div>
+    </section>
+
+    <aside id="side">
+      <div class="side-box" id="scoreBox">
+        <div class="side-title">Harbor Ledger</div>
+        <div id="ledger"></div>
+      </div>
+      <div class="side-box" id="streakBox">
+        <div class="side-title">Fair-Wind Streak</div>
+        <div id="streakMeter"></div>
+      </div>
+      <div class="side-box grow" id="logBox">
+        <div class="side-title">Captain's Log</div>
+        <div id="log"></div>
+      </div>
+      <div class="side-box" id="pileBox">
+        <div id="piles"></div>
+      </div>
+    </aside>
+  </div>
+
+  <footer id="hintbar">
+    <span><b>1–9</b> pick card</span><span class="dot">·</span>
+    <span><b>Q / W / E</b> play to North / Widow's / South channel</span><span class="dot">·</span>
+    <span><b>← →</b> move selection</span><span class="dot">·</span>
+    <span><b>D</b> discard &amp; draw</span><span class="dot">·</span>
+    <span><b>Space</b> pass (+2 ink)</span><span class="dot">·</span>
+    <span><b>H</b> rules</span><span class="dot">·</span>
+    <span><b>M</b> mute</span><span class="dot">·</span>
+    <span><b>P</b> pause</span>
+    <span id="hintRight"></span>
+  </footer>
+
+  <!-- ============ title screen ============ -->
+  <div id="titleScreen" class="overlay">
+    <div class="title-inner">
+      <div class="title-kicker">THE GUILDS OF THE SHIFTING HARBOR PRESENT</div>
+      <h1 class="game-title">BRINE <span class="amp">&amp;</span> BANNER</h1>
+      <div class="title-rule"><span></span><i id="titleMark"></i><span></span></div>
+      <p class="title-blurb">A lane-duel card game of tides, ink and mutiny. Outplay the harbor
+        captains across three channels — North, Widow's Cut and the South Reach — and take
+        three harbor seals before they take yours.</p>
+
+      <div id="titleFan" class="title-fan"></div>
+
+      <div class="mode-row" id="modeRow"></div>
+
+      <div class="captain-label">CHOOSE YOUR OPPONENT — OR CLIMB THE LADDER THROUGH ALL FIVE</div>
+      <div class="captain-row" id="captainRow"></div>
+
+      <div class="title-foot">
+        <div id="titleRecords" class="title-records"></div>
+        <div class="title-keys">Mouse or keys <b>1–9</b> + <b>Q/W/E</b> · <b>H</b> rules · <b>M</b> sound</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ rules overlay ============ -->
+  <div id="helpScreen" class="overlay hidden">
+    <div class="panel help-panel">
+      <h2>How the harbor is won</h2>
+      <div class="help-cols">
+        <div>
+          <h3>The duel</h3>
+          <p>You and a harbor captain each hold <b>7 cards</b> from a <b>60-card deck</b>:
+            four guild suits — <b class="s-anchor">Anchors</b>, <b class="s-compass">Compasses</b>,
+            <b class="s-kelp">Kelp</b> and <b class="s-coral">Coral</b> — valued 2 to 14,
+            plus <b>8 Charter cards</b> with named powers.</p>
+          <p>Take turns playing one card into one of <b>three channels</b>. Each channel has a
+            <b>tide suit</b>: cards of that suit count <b>+3 power</b> there. A channel holds at
+            most <b>4 cards per side</b>. A round lasts <b>8 turns each</b>; then every channel
+            is scored.</p>
+          <h3>Ink</h3>
+          <p>Face cards and Charters cost <b>ink ◆</b> (shown top-right of the card). You start a
+            round with 3 ink and gain <b>+1 each turn</b>, up to 8. Passing gains +2 ink.
+            Discarding draws a fresh card instead of playing.</p>
+        </div>
+        <div>
+          <h3>Combos (per channel, per side)</h3>
+          <ul class="combo-list">
+            <li><b>Pair</b> — two equal values <span>+4</span></li>
+            <li><b>Three of a kind</b> <span>+9</span></li>
+            <li><b>Run</b> — three values in sequence <span>+6</span></li>
+            <li><b>Guild flush</b> — three of one suit <span>+5</span></li>
+            <li><b>Full harbor</b> — four cards <span>+3</span></li>
+          </ul>
+          <h3>Scoring</h3>
+          <p>Win a channel for <b>2 points</b>, plus <b>1 per full 8 power</b> of margin (max +3).
+            Win <b>2 of 3 channels</b> to take the round's <b>harbor seal</b>. First to
+            <b>3 seals</b> wins the match. Consecutive channel wins build your
+            <b>fair-wind streak</b>: at 3+, every channel you win pays +1 bonus point.</p>
+          <h3>Modes</h3>
+          <p><b>Quick Duel</b> — one match. <b>Harbor Ladder</b> — beat all five captains in
+            order. <b>Endless Tide</b> — survive rounds against ever-sharper captains; lost
+            channels breach your hull of 24.</p>
+        </div>
+      </div>
+      <div id="helpCharters" class="help-charters"></div>
+      <button class="big-btn" id="btnCloseHelp">Back to the table</button>
+    </div>
+  </div>
+
+  <!-- ============ pause overlay ============ -->
+  <div id="pauseScreen" class="overlay hidden">
+    <div class="panel small-panel">
+      <h2>Slack water</h2>
+      <p>The harbor holds its breath. Your duel is paused exactly as you left it.</p>
+      <button class="big-btn" id="btnResume">Resume the duel</button>
+      <button class="ghost-btn" id="btnPauseTitle">Abandon to title</button>
+    </div>
+  </div>
+
+  <!-- ============ round-end overlay ============ -->
+  <div id="roundScreen" class="overlay hidden">
+    <div class="panel round-panel">
+      <div class="panel-kicker" id="roundKicker">ROUND COMPLETE</div>
+      <h2 id="roundTitle">The channels are scored</h2>
+      <div id="roundBreakdown"></div>
+      <div id="roundSeals"></div>
+      <button class="big-btn" id="btnNextRound">Deal the next round</button>
+    </div>
+  </div>
+
+  <!-- ============ match-end overlay (victory and defeat) ============ -->
+  <div id="endScreen" class="overlay hidden">
+    <div class="panel end-panel">
+      <div class="panel-kicker" id="endKicker">MATCH COMPLETE</div>
+      <div id="endMark" class="end-mark"></div>
+      <h2 id="endTitle">Harbor secured</h2>
+      <p id="endText"></p>
+      <div id="endStars" class="end-stars"></div>
+      <div id="endBreakdown"></div>
+      <div class="end-buttons">
+        <button class="big-btn" id="btnRematch">Sail again</button>
+        <button class="ghost-btn" id="btnEndTitle">Back to title</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="hidden"></div>
+  <div id="floatLayer"></div>
+</div>
+
+<script src="js/cards.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/render.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
